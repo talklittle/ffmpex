@@ -1,5 +1,11 @@
 defmodule FFmpex.Command do
-  @moduledoc false
+  @moduledoc """
+  This module is generally meant to be used as an opaque "builder" object.
+  It's not intended to be used or referenced outside of the FFmpex library internals.
+
+  Use `FFmpex.new_command/0` to instantiate this module.
+  See `FFmpex` module documentation for the API.
+  """
 
   alias FFmpex.File
   alias FFmpex.Option

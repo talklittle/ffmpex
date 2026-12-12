@@ -4,22 +4,22 @@ defmodule FFmpex.File do
   alias FFmpex.Option
   alias FFmpex.StreamSpecifier
 
-  @type path              :: binary
-  @type options           :: [Option.t]
-  @type stream_specifiers :: [StreamSpecifier.t]
-  @type type              :: :input | :output
+  @type path :: binary
+  @type options :: [Option.t()]
+  @type stream_specifiers :: [StreamSpecifier.t()]
+  @type type :: :input | :output
 
   @type t :: %__MODULE__{
-    path:              path,
-    options:           options,
-    stream_specifiers: stream_specifiers,
-    type:              type
-  }
+          path: path,
+          options: options,
+          stream_specifiers: stream_specifiers,
+          type: type
+        }
 
-  defstruct path:              nil,
-            options:           [],
+  defstruct path: nil,
+            options: [],
             stream_specifiers: [],
-            type:              nil
+            type: nil
 
   def add_option(%__MODULE__{options: options} = file, %Option{} = option) do
     %__MODULE__{file | options: [option | options]}
@@ -42,9 +42,11 @@ defmodule FFmpex.File do
 
   def command_arguments(file, acc \\ [])
   def command_arguments(%__MODULE__{options: [], stream_specifiers: []}, acc), do: acc
+
   def command_arguments(%__MODULE__{options: [option | options]} = file, acc) do
     command_arguments(%__MODULE__{file | options: options}, acc ++ arg_for_option(option))
   end
+
   def command_arguments(%__MODULE__{stream_specifiers: [specifier | specifiers]} = file, acc) do
     command_arguments(%__MODULE__{file | stream_specifiers: specifiers}, acc ++ args_for_specifier(specifier))
   end
@@ -52,6 +54,7 @@ defmodule FFmpex.File do
   defp arg_for_option(%Option{name: name, require_arg: false, argument: nil}) do
     ~w(#{name})
   end
+
   defp arg_for_option(%Option{name: name, argument: arg}) when not is_nil(arg) do
     ~w(#{name} #{arg})
   end

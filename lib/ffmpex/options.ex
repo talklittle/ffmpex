@@ -21,5 +21,4 @@ defmodule FFmpex.Options do
       import FFmpex.Options.Video.Libx264
     end
   end
-
 end

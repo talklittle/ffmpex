@@ -3,34 +3,34 @@ defmodule FFmpex.StreamSpecifier do
 
   alias FFmpex.Option
 
-  @type options        :: [Option.t]
-  @type stream_index   :: non_neg_integer | nil
-  @type stream_type    :: :video | :video_without_pics | :audio | :subtitle | :data | :attachments | nil
-  @type program_id     :: non_neg_integer | nil
-  @type stream_id      :: non_neg_integer | nil
-  @type metadata_key   :: binary | nil
+  @type options :: [Option.t()]
+  @type stream_index :: non_neg_integer | nil
+  @type stream_type :: :video | :video_without_pics | :audio | :subtitle | :data | :attachments | nil
+  @type program_id :: non_neg_integer | nil
+  @type stream_id :: non_neg_integer | nil
+  @type metadata_key :: binary | nil
   @type metadata_value :: binary | nil
-  @type usable         :: boolean
+  @type usable :: boolean
 
   @type t :: %__MODULE__{
-    options:        options,
-    stream_index:   stream_index,
-    stream_type:    stream_type,
-    program_id:     program_id,
-    stream_id:      stream_id,
-    metadata_key:   metadata_key,
-    metadata_value: metadata_value,
-    usable:         usable
-  }
+          options: options,
+          stream_index: stream_index,
+          stream_type: stream_type,
+          program_id: program_id,
+          stream_id: stream_id,
+          metadata_key: metadata_key,
+          metadata_value: metadata_value,
+          usable: usable
+        }
 
-  defstruct options:        [],
-            stream_index:   nil,
-            stream_type:    nil,
-            program_id:     nil,
-            stream_id:      nil,
-            metadata_key:   nil,
+  defstruct options: [],
+            stream_index: nil,
+            stream_type: nil,
+            program_id: nil,
+            stream_id: nil,
+            metadata_key: nil,
             metadata_value: nil,
-            usable:         false
+            usable: false
 
   def add_option(%__MODULE__{options: options} = stream_specifier, %Option{} = option) do
     %__MODULE__{stream_specifier | options: [option | options]}
@@ -67,12 +67,16 @@ defmodule FFmpex.StreamSpecifier do
   def specifier_string(%__MODULE__{program_id: pid, stream_index: index}) when is_integer(pid), do: "p:#{pid}:#{index}"
   def specifier_string(%__MODULE__{stream_id: sid}) when is_integer(sid), do: "i:#{sid}"
   def specifier_string(%__MODULE__{metadata_key: key, metadata_value: nil}) when is_binary(key), do: "m:#{key}"
-  def specifier_string(%__MODULE__{metadata_key: key, metadata_value: value}) when is_binary(key), do: "m:#{key}:#{value}"
+
+  def specifier_string(%__MODULE__{metadata_key: key, metadata_value: value}) when is_binary(key),
+    do: "m:#{key}:#{value}"
+
   def specifier_string(%__MODULE__{usable: true}), do: "u"
   def specifier_string(%__MODULE__{stream_index: index}) when is_integer(index), do: "#{index}"
 
   def command_arguments(specifier, acc \\ [])
   def command_arguments(%__MODULE__{options: []}, acc), do: acc
+
   def command_arguments(%__MODULE__{options: [option | options]} = specifier, acc) do
     command_arguments(%__MODULE__{specifier | options: options}, acc ++ arg_for_option(specifier, option))
   end
@@ -80,6 +84,7 @@ defmodule FFmpex.StreamSpecifier do
   defp arg_for_option(specifier, %Option{name: name, require_arg: false, argument: nil}) do
     ~w(#{name}:#{specifier_string(specifier)})
   end
+
   defp arg_for_option(specifier, %Option{name: name, argument: arg}) when not is_nil(arg) do
     ~w(#{name}:#{specifier_string(specifier)} #{arg})
   end

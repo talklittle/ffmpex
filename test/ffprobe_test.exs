@@ -20,19 +20,19 @@ defmodule FFprobeTest do
   end
 
   test "format has at least one expected key" do
-    assert {:ok, %{"nb_streams" => 2} } = FFprobe.format(@fixture)
+    assert {:ok, %{"nb_streams" => 2}} = FFprobe.format(@fixture)
   end
 
   test "format which filename has space" do
-    assert {:ok,%{"nb_streams" => 2}} = FFprobe.format(@fixture_space)
+    assert {:ok, %{"nb_streams" => 2}} = FFprobe.format(@fixture_space)
   end
 
   test "format handles a remote file from URL" do
-    assert {:ok, %{"nb_streams" => 2} } = FFprobe.format(@fixture_https)
+    assert {:ok, %{"nb_streams" => 2}} = FFprobe.format(@fixture_https)
   end
 
   test "streams/1" do
-    assert {:ok,streams} = FFprobe.streams(@fixture_space)
+    assert {:ok, streams} = FFprobe.streams(@fixture_space)
 
     assert is_list(streams)
     assert streams |> Enum.at(0) |> Map.get("codec_name") == "h264"
@@ -40,7 +40,7 @@ defmodule FFprobeTest do
   end
 
   test "streams/1 handles a remote file from URL" do
-    assert {:ok,streams} = FFprobe.streams(@fixture_https)
+    assert {:ok, streams} = FFprobe.streams(@fixture_https)
 
     assert is_list(streams)
     assert streams |> Enum.at(0) |> Map.get("codec_name") == "mpeg1video"

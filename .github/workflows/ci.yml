@@ -7,14 +7,15 @@ jobs:
     strategy:
       matrix:
         compat:
-          - otp: '24.2'
-            elixir: '1.12'
+          - otp: '24.3'
+            elixir: '1.15'
             os: ubuntu-22.04
-          - otp: '28'
-            elixir: '1.19'
+          - otp: '29'
+            elixir: '1.20'
             os: ubuntu-latest
+            lint: true
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: erlef/setup-beam@v1
         with:
           otp-version: ${{matrix.compat.otp}}
@@ -24,4 +25,10 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -qq ffmpeg
       - run: mix deps.get
+      - run: mix format --check-formatted
+        if: matrix.compat.lint
+      - run: mix deps.unlock --check-unused
+        if: matrix.compat.lint
+      - run: mix compile --warnings-as-errors
+        if: matrix.compat.lint
       - run: mix test

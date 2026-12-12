@@ -166,7 +166,7 @@ defmodule FFmpex do
   """
   @spec prepare(command :: Command.t()) :: {binary() | nil, list(binary)}
   def prepare(%Command{files: files, global_options: options}) do
-    options = Enum.map(options, &arg_for_option/1)
+    options = Enum.map(options, &Option.command_arguments/1)
     cmd_args = List.flatten([options, options_list(files)])
     {ffmpeg_path(), cmd_args}
   end
@@ -188,14 +188,6 @@ defmodule FFmpex do
   defp options_list([input_file | input_files], [], acc) do
     acc = [File.command_arguments(input_file), "-i", input_file.path | acc]
     options_list(input_files, [], acc)
-  end
-
-  defp arg_for_option(%Option{name: name, require_arg: false, argument: nil}) do
-    ~w(#{name})
-  end
-
-  defp arg_for_option(%Option{name: name, argument: arg}) when not is_nil(arg) do
-    ~w(#{name} #{arg})
   end
 
   defp validate_contexts!(%Option{contexts: :unspecified}, _), do: :ok

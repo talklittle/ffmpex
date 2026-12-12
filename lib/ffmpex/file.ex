@@ -52,19 +52,11 @@ defmodule FFmpex.File do
   def command_arguments(%__MODULE__{options: [], stream_specifiers: []}, acc), do: acc
 
   def command_arguments(%__MODULE__{options: [option | options]} = file, acc) do
-    command_arguments(%__MODULE__{file | options: options}, acc ++ arg_for_option(option))
+    command_arguments(%__MODULE__{file | options: options}, acc ++ Option.command_arguments(option))
   end
 
   def command_arguments(%__MODULE__{stream_specifiers: [specifier | specifiers]} = file, acc) do
     command_arguments(%__MODULE__{file | stream_specifiers: specifiers}, acc ++ args_for_specifier(specifier))
-  end
-
-  defp arg_for_option(%Option{name: name, require_arg: false, argument: nil}) do
-    ~w(#{name})
-  end
-
-  defp arg_for_option(%Option{name: name, argument: arg}) when not is_nil(arg) do
-    ~w(#{name} #{arg})
   end
 
   defp args_for_specifier(%StreamSpecifier{} = specifier) do

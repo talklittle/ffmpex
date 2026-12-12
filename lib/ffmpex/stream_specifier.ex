@@ -86,14 +86,9 @@ defmodule FFmpex.StreamSpecifier do
   def command_arguments(%__MODULE__{options: []}, acc), do: acc
 
   def command_arguments(%__MODULE__{options: [option | options]} = specifier, acc) do
-    command_arguments(%__MODULE__{specifier | options: options}, acc ++ arg_for_option(specifier, option))
-  end
-
-  defp arg_for_option(specifier, %Option{name: name, require_arg: false, argument: nil}) do
-    ~w(#{name}:#{specifier_string(specifier)})
-  end
-
-  defp arg_for_option(specifier, %Option{name: name, argument: arg}) when not is_nil(arg) do
-    ~w(#{name}:#{specifier_string(specifier)} #{arg})
+    command_arguments(
+      %__MODULE__{specifier | options: options},
+      acc ++ Option.command_arguments(option, ":" <> specifier_string(specifier))
+    )
   end
 end

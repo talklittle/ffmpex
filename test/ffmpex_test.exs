@@ -86,6 +86,31 @@ defmodule FFmpexTest do
     assert executable =~ "ffmpeg"
   end
 
+  test "option arguments containing spaces stay a single argument" do
+    command =
+      FFmpex.new_command()
+      |> add_global_option(%FFmpex.Option{name: "-report", argument: "a b"})
+      |> add_input_file(@fixture)
+      |> add_output_file(@output_path)
+      |> add_stream_specifier(stream_type: :video)
+      |> add_stream_option(option_filter("drawtext=text='c d'"))
+      |> add_file_option(option_metadata("title=e f"))
+
+    assert {_, args} = prepare(command)
+
+    assert args == [
+             "-report",
+             "a b",
+             "-i",
+             @fixture,
+             "-metadata",
+             "title=e f",
+             "-filter:v",
+             "drawtext=text='c d'",
+             @output_path
+           ]
+  end
+
   test "can get output from stdout" do
     command =
       FFmpex.new_command()

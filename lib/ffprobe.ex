@@ -11,14 +11,16 @@ defmodule FFprobe do
 
   @type format_map :: map()
   @type streams_list :: [map()]
+  @type error :: {:error, :invalid_file | :no_such_file | (reason :: binary)}
 
   @doc """
   Get the duration in seconds, as a float.
 
   If no duration (e.g., a still image), returns `:no_duration`.
-  If the file does not exist, returns { :error, :no_such_file }
+  If the file does not exist, returns `{:error, :no_such_file}`.
+  If ffprobe could not be run, returns `{:error, reason}` with a message.
   """
-  @spec duration(binary | format_map) :: float | :no_duration | {:error, :no_such_file}
+  @spec duration(binary | format_map) :: float | :no_duration | error
   def duration(file_path) when is_binary(file_path) do
     case format(file_path) do
       {:ok, format} ->
@@ -44,9 +46,9 @@ defmodule FFprobe do
 
   If the file does not exist, returns `{:error, :no_such_file}`.
   If the file is a non media file, returns `{:error, :invalid_file}`.
+  If ffprobe could not be run, returns `{:error, reason}` with a message.
   """
-  @spec format_names(binary | format_map) ::
-          {:ok, [binary]} | {:error, :invalid_file} | {:error, :no_such_file}
+  @spec format_names(binary | format_map) :: {:ok, [binary]} | error
   def format_names(file_path) when is_binary(file_path) do
     case format(file_path) do
       {:ok, format} ->
@@ -67,23 +69,11 @@ defmodule FFprobe do
 
   If the file does not exist, returns `{:error, :no_such_file}`.
   If the file is a non media file, returns `{:error, :invalid_file}`.
+  If ffprobe could not be run, returns `{:error, reason}` with a message.
   """
-  @spec format(binary) :: {:ok, format_map} | {:error, :invalid_file} | {:error, :no_such_file}
+  @spec format(binary) :: {:ok, format_map} | error
   def format(file_path) do
-    cmd_args = ["-print_format", "json", "-show_format", file_path]
-
-    case Rambo.run(ffprobe_path(), cmd_args, log: false) do
-      {:ok, %{out: result}} ->
-        format =
-          result
-          |> Jason.decode!()
-          |> Map.get("format", %{})
-
-        {:ok, format}
-
-      {:error, %{err: result}} ->
-        file_error(file_path, result)
-    end
+    probe(file_path, "-show_format", "format", %{})
   end
 
   @doc """
@@ -91,22 +81,25 @@ defmodule FFprobe do
 
   If the file does not exist, returns `{:error, :no_such_file}`.
   If the file is a non media file, returns `{:error, :invalid_file}`.
+  If ffprobe could not be run, returns `{:error, reason}` with a message.
   """
-  @spec streams(binary) :: {:ok, streams_list} | {:error, :invalid_file} | {:error, :no_such_file}
+  @spec streams(binary) :: {:ok, streams_list} | error
   def streams(file_path) do
-    cmd_args = ["-print_format", "json", "-show_streams", file_path]
+    probe(file_path, "-show_streams", "streams", [])
+  end
+
+  defp probe(file_path, show_option, key, default) do
+    cmd_args = ["-print_format", "json", show_option, file_path]
 
     case Rambo.run(ffprobe_path(), cmd_args, log: false) do
       {:ok, %{out: result}} ->
-        streams =
-          result
-          |> Jason.decode!()
-          |> Map.get("streams", [])
-
-        {:ok, streams}
+        {:ok, result |> Jason.decode!() |> Map.get(key, default)}
 
       {:error, %{err: result}} ->
         file_error(file_path, result)
+
+      {:error, reason} when is_binary(reason) ->
+        {:error, reason}
     end
   end
 

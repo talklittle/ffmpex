@@ -78,4 +78,19 @@ defmodule FFprobeTest do
     assert "mov" in result
     assert "m4a" in result
   end
+
+  describe "when ffprobe cannot be run" do
+    setup do
+      Application.put_env(:ffmpex, :ffprobe_path, "/nonexistent/ffprobe")
+      on_exit(fn -> Application.delete_env(:ffmpex, :ffprobe_path) end)
+    end
+
+    test "format, streams, duration and format_names return an error" do
+      assert {:error, reason} = FFprobe.format(@fixture)
+      assert is_binary(reason)
+      assert {:error, ^reason} = FFprobe.streams(@fixture)
+      assert {:error, ^reason} = FFprobe.duration(@fixture)
+      assert {:error, ^reason} = FFprobe.format_names(@fixture)
+    end
+  end
 end

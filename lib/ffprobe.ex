@@ -7,6 +7,9 @@ defmodule FFprobe do
   It is also useful for gathering specific information about an input to be used in a script.
 
   (from https://trac.ffmpeg.org/wiki/FFprobeTips)
+
+  The functions that run ffprobe raise if `:ffprobe_path` is not configured
+  and `ffprobe` is not in the `PATH`.
   """
 
   @type format_map :: map()
@@ -18,7 +21,7 @@ defmodule FFprobe do
 
   If no duration (e.g., a still image), returns `:no_duration`.
   If the file does not exist, returns `{:error, :no_such_file}`.
-  If ffprobe could not be run, returns `{:error, reason}` with a message.
+  If ffprobe is found but fails to start, returns `{:error, reason}` with a message.
   """
   @spec duration(binary | format_map) :: float | :no_duration | error
   def duration(file_path) when is_binary(file_path) do
@@ -46,7 +49,7 @@ defmodule FFprobe do
 
   If the file does not exist, returns `{:error, :no_such_file}`.
   If the file is a non media file, returns `{:error, :invalid_file}`.
-  If ffprobe could not be run, returns `{:error, reason}` with a message.
+  If ffprobe is found but fails to start, returns `{:error, reason}` with a message.
   """
   @spec format_names(binary | format_map) :: {:ok, [binary]} | error
   def format_names(file_path) when is_binary(file_path) do
@@ -69,7 +72,7 @@ defmodule FFprobe do
 
   If the file does not exist, returns `{:error, :no_such_file}`.
   If the file is a non media file, returns `{:error, :invalid_file}`.
-  If ffprobe could not be run, returns `{:error, reason}` with a message.
+  If ffprobe is found but fails to start, returns `{:error, reason}` with a message.
   """
   @spec format(binary) :: {:ok, format_map} | error
   def format(file_path) do
@@ -81,7 +84,7 @@ defmodule FFprobe do
 
   If the file does not exist, returns `{:error, :no_such_file}`.
   If the file is a non media file, returns `{:error, :invalid_file}`.
-  If ffprobe could not be run, returns `{:error, reason}` with a message.
+  If ffprobe is found but fails to start, returns `{:error, reason}` with a message.
   """
   @spec streams(binary) :: {:ok, streams_list} | error
   def streams(file_path) do

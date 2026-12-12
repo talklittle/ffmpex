@@ -1,5 +1,9 @@
 defmodule FFmpex.StreamSpecifier do
-  @moduledoc false
+  @moduledoc """
+  Selects the streams of a file that per-stream options apply to.
+
+  Created by `FFmpex.add_stream_specifier/2`, which describes the fields.
+  """
 
   alias FFmpex.Option
 
@@ -32,6 +36,7 @@ defmodule FFmpex.StreamSpecifier do
             metadata_value: nil,
             usable: false
 
+  @doc false
   def add_option(%__MODULE__{options: options} = stream_specifier, %Option{} = option) do
     %__MODULE__{stream_specifier | options: [option | options]}
   end
@@ -41,6 +46,7 @@ defmodule FFmpex.StreamSpecifier do
     %__MODULE__{stream_specifier | options: [option | options]}
   end
 
+  @doc false
   def add_option(%__MODULE__{options: options} = stream_specifier, %Option{} = option, argument) do
     option = %Option{option | argument: argument}
     %__MODULE__{stream_specifier | options: [option | options]}
@@ -51,6 +57,7 @@ defmodule FFmpex.StreamSpecifier do
     %__MODULE__{stream_specifier | options: [option | options]}
   end
 
+  @doc false
   def specifier_string(%__MODULE__{stream_type: :video, stream_index: nil}), do: "v"
   def specifier_string(%__MODULE__{stream_type: :video_without_pics, stream_index: nil}), do: "V"
   def specifier_string(%__MODULE__{stream_type: :audio, stream_index: nil}), do: "a"
@@ -74,6 +81,7 @@ defmodule FFmpex.StreamSpecifier do
   def specifier_string(%__MODULE__{usable: true}), do: "u"
   def specifier_string(%__MODULE__{stream_index: index}) when is_integer(index), do: "#{index}"
 
+  @doc false
   def command_arguments(specifier, acc \\ [])
   def command_arguments(%__MODULE__{options: []}, acc), do: acc
 

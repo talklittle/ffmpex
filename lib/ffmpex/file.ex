@@ -1,5 +1,10 @@
 defmodule FFmpex.File do
-  @moduledoc false
+  @moduledoc """
+  An input or output file of a command, with its options and stream specifiers.
+
+  Usually created from a path by `FFmpex.add_input_file/2` and `FFmpex.add_output_file/2`.
+  Both functions also accept a `%FFmpex.File{}`.
+  """
 
   alias FFmpex.Option
   alias FFmpex.StreamSpecifier
@@ -21,6 +26,7 @@ defmodule FFmpex.File do
             stream_specifiers: [],
             type: nil
 
+  @doc false
   def add_option(%__MODULE__{options: options} = file, %Option{} = option) do
     %__MODULE__{file | options: [option | options]}
   end
@@ -30,6 +36,7 @@ defmodule FFmpex.File do
     %__MODULE__{file | options: [option | options]}
   end
 
+  @doc false
   def add_option(%__MODULE__{options: options} = file, %Option{} = option, argument) do
     option = %Option{option | argument: argument}
     %__MODULE__{file | options: [option | options]}
@@ -40,6 +47,7 @@ defmodule FFmpex.File do
     %__MODULE__{file | options: [option | options]}
   end
 
+  @doc false
   def command_arguments(file, acc \\ [])
   def command_arguments(%__MODULE__{options: [], stream_specifiers: []}, acc), do: acc
 

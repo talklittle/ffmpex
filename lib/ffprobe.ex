@@ -9,8 +9,8 @@ defmodule FFprobe do
   (from https://trac.ffmpeg.org/wiki/FFprobeTips)
   """
 
-  @type format_map :: %{}
-  @type streams_list :: [%{}]
+  @type format_map :: map()
+  @type streams_list :: [map()]
 
   @doc """
   Get the duration in seconds, as a float.

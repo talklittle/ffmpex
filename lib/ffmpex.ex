@@ -26,7 +26,7 @@ defmodule FFmpex do
           |> add_file_option(option_maxrate("128k"))
           |> add_file_option(option_bufsize("64k"))
 
-      :ok = execute(command)
+      {:ok, _output} = execute(command)
   """
   alias FFmpex.Command
   alias FFmpex.File
@@ -36,11 +36,13 @@ defmodule FFmpex do
   @doc """
   Begin a new blank (no options) ffmpeg command.
   """
+  @spec new_command() :: Command.t()
   def new_command, do: %Command{}
 
   @doc """
   Add an input file to the command.
   """
+  @spec add_input_file(Command.t(), File.t() | binary) :: Command.t()
   def add_input_file(%Command{files: files} = command, %File{} = file) do
     file = %File{file | type: :input}
     %Command{command | files: [file | files]}
@@ -54,6 +56,7 @@ defmodule FFmpex do
   @doc """
   Add an output file to the command.
   """
+  @spec add_output_file(Command.t(), File.t() | binary) :: Command.t()
   def add_output_file(%Command{files: files} = command, %File{} = file) do
     file = %File{file | type: :output}
     %Command{command | files: [file | files]}
@@ -67,8 +70,9 @@ defmodule FFmpex do
   @doc """
   Outputs to stdout, so it can be used directly from `execute/1`'s output
 
-  ##### this option cannot be used with output files
+  **Note:** this cannot be combined with output files.
   """
+  @spec to_stdout(Command.t()) :: Command.t()
   def to_stdout(%Command{files: files} = command) do
     file = %File{type: :output, path: "-"}
     %Command{command | files: [file | files]}
@@ -102,6 +106,7 @@ defmodule FFmpex do
   @doc """
   Add a global option that applies to the entire command.
   """
+  @spec add_global_option(Command.t(), Option.t()) :: Command.t()
   def add_global_option(%Command{global_options: options} = command, %Option{} = option) do
     validate_contexts!(option, :global)
     %Command{command | global_options: [option | options]}
@@ -112,6 +117,7 @@ defmodule FFmpex do
 
   Applies to the most recently added file.
   """
+  @spec add_file_option(Command.t(), Option.t()) :: Command.t()
   def add_file_option(%Command{files: [file | files]} = command, %Option{} = option) do
     %{type: file_io_type} = file
     validate_contexts!(option, file_io_type)
@@ -125,6 +131,7 @@ defmodule FFmpex do
 
   Applies to the most recently added stream specifier, of the most recently added file.
   """
+  @spec add_stream_option(Command.t(), Option.t()) :: Command.t()
   def add_stream_option(%Command{files: [file | files]} = command, %Option{} = option) do
     %{type: file_io_type} = file
     validate_contexts!(option, file_io_type)
@@ -140,7 +147,7 @@ defmodule FFmpex do
 
   Returns `{:ok, output}` on success, or `{:error, {cmd_output, exit_status}}` on error.
   """
-  @spec execute(command :: Command.t()) :: {:ok, binary()} | {:error, {Collectable.t(), exit_status :: non_neg_integer}}
+  @spec execute(command :: Command.t()) :: {:ok, binary()} | {:error, {binary(), exit_status :: non_neg_integer}}
   def execute(%Command{} = command) do
     {executable, args} = prepare(command)
 

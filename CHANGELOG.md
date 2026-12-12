@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.12.0 (2026-12-12)
+
+* **Breaking change:** Changed option names and arguments to be passed to ffmpeg exactly as given, instead of being split on spaces. An argument containing spaces is now a single argument; an option name must be a single word, with its value in `argument`; and an empty or space-padded argument is no longer dropped or trimmed.
+* **Breaking change:** Changed `prepare/1` and `execute/1` to raise ArgumentError for an option that has no name, instead of passing its argument to ffmpeg alone.
+* **Breaking change:** Removed `option_stats` and `option_passlogfile` from `FFmpex.Options.Video.Libx264`, which conflicted with the same options in `FFmpex.Options.Main` and `FFmpex.Options.Video`. Use `option_passlogfile/1` or `option_x264_params("stats=FILE")` to name the x264 stats file.
+* Fixed `FFprobe` functions to return `{:error, reason}` when ffprobe is found but fails to start, instead of raising CaseClauseError.
+* Added docs for `FFmpex.Command`, `FFmpex.File`, `FFmpex.Option` and `FFmpex.StreamSpecifier`, so their types can be used in specs.
+* Changed the error output type in the `FFmpex.execute/1` spec to `binary()` instead of `Collectable.t()`.
+* Requires Elixir 1.15.
+
 ### 0.11.1 (2026-05-02)
 
 * Added `v` option to set logging verbosity. See `FFmpex.Options.Main` module. ([#47](https://github.com/talklittle/ffmpex/pull/47))

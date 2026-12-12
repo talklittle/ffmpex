@@ -111,6 +111,18 @@ defmodule FFmpexTest do
            ]
   end
 
+  test "option name given as an atom" do
+    command =
+      FFmpex.new_command()
+      |> add_global_option(%FFmpex.Option{name: :"-y"})
+      |> add_input_file(@fixture)
+      |> add_output_file(@output_path)
+      |> add_stream_specifier(stream_type: :video)
+      |> add_stream_option(%FFmpex.Option{name: :"-b", argument: "64k"})
+
+    assert {_, ["-y", "-i", @fixture, "-b:v", "64k", @output_path]} = prepare(command)
+  end
+
   test "no option is defined by more than one module imported by FFmpex.Options" do
     duplicates =
       for {module, functions} <- __ENV__.functions, function <- functions do

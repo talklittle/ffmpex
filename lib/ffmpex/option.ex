@@ -35,11 +35,13 @@ defmodule FFmpex.Option do
   @spec command_arguments(t, name_suffix :: binary) :: [binary]
   def command_arguments(option, name_suffix \\ "")
 
-  def command_arguments(%__MODULE__{name: name, require_arg: false, argument: nil}, name_suffix) do
-    [name <> name_suffix]
+  def command_arguments(%__MODULE__{name: name, require_arg: false, argument: nil}, name_suffix)
+      when not is_nil(name) do
+    [to_string(name) <> name_suffix]
   end
 
-  def command_arguments(%__MODULE__{name: name, argument: arg}, name_suffix) when not is_nil(arg) do
-    [name <> name_suffix, to_string(arg)]
+  def command_arguments(%__MODULE__{name: name, argument: arg}, name_suffix)
+      when not is_nil(name) and not is_nil(arg) do
+    [to_string(name) <> name_suffix, to_string(arg)]
   end
 end

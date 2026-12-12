@@ -1,10 +1,13 @@
 defmodule FFmpex.Command do
   @moduledoc """
-  This module is generally meant to be used as an opaque "builder" object.
-  It's not intended to be used or referenced outside of the FFmpex library internals.
+  An ffmpeg command: its global options and its input and output files.
 
-  Use `FFmpex.new_command/0` to instantiate this module.
-  See `FFmpex` module documentation for the API.
+  The builder functions in `FFmpex` are the primary API for building commands.
+  Start with `FFmpex.new_command/0` and add files and options from there.
+
+  For advanced customization, the struct can also be modified directly,
+  for example to change or remove a file or option that was already added.
+  `:files` and `:global_options` hold the most recently added entry first.
   """
 
   alias FFmpex.File

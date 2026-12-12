@@ -111,6 +111,17 @@ defmodule FFmpexTest do
            ]
   end
 
+  test "no option is defined by more than one module imported by FFmpex.Options" do
+    duplicates =
+      for {module, functions} <- __ENV__.functions, function <- functions do
+        {function, module}
+      end
+      |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
+      |> Enum.filter(fn {_function, modules} -> length(modules) > 1 end)
+
+    assert duplicates == []
+  end
+
   test "can get output from stdout" do
     command =
       FFmpex.new_command()

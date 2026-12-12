@@ -123,6 +123,17 @@ defmodule FFmpexTest do
     assert {_, ["-y", "-i", @fixture, "-b:v", "64k", @output_path]} = prepare(command)
   end
 
+  test "raise if an option has no name" do
+    command =
+      FFmpex.new_command()
+      |> add_global_option(%FFmpex.Option{argument: "-nostdin"})
+      |> add_input_file(@fixture)
+      |> add_output_file(@output_path)
+
+    assert_raise ArgumentError, ~r/option has no name/, fn -> prepare(command) end
+    assert_raise ArgumentError, ~r/option has no name/, fn -> execute(command) end
+  end
+
   test "no option is defined by more than one module imported by FFmpex.Options" do
     duplicates =
       for {module, functions} <- __ENV__.functions, function <- functions do

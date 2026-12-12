@@ -102,8 +102,8 @@ defmodule FFmpex do
   @doc """
   Add a global option that applies to the entire command.
   """
-  def add_global_option(%Command{global_options: options} = command, %Option{contexts: contexts} = option) do
-    validate_contexts!(contexts, :global)
+  def add_global_option(%Command{global_options: options} = command, %Option{} = option) do
+    validate_contexts!(option, :global)
     %Command{command | global_options: [option | options]}
   end
 
@@ -112,9 +112,9 @@ defmodule FFmpex do
 
   Applies to the most recently added file.
   """
-  def add_file_option(%Command{files: [file | files]} = command, %Option{contexts: contexts} = option) do
+  def add_file_option(%Command{files: [file | files]} = command, %Option{} = option) do
     %{type: file_io_type} = file
-    validate_contexts!(contexts, file_io_type)
+    validate_contexts!(option, file_io_type)
 
     file = %{file | options: [option | file.options]}
     %Command{command | files: [file | files]}
@@ -125,9 +125,9 @@ defmodule FFmpex do
 
   Applies to the most recently added stream specifier, of the most recently added file.
   """
-  def add_stream_option(%Command{files: [file | files]} = command, %Option{contexts: contexts} = option) do
+  def add_stream_option(%Command{files: [file | files]} = command, %Option{} = option) do
     %{type: file_io_type} = file
-    validate_contexts!(contexts, file_io_type)
+    validate_contexts!(option, file_io_type)
 
     %File{stream_specifiers: [stream_specifier | stream_specifiers]} = file
     stream_specifier = %{stream_specifier | options: [option | stream_specifier.options]}
@@ -191,10 +191,13 @@ defmodule FFmpex do
     ~w(#{name} #{arg})
   end
 
-  defp validate_contexts!(:unspecified, _), do: :ok
+  defp validate_contexts!(%Option{contexts: :unspecified}, _), do: :ok
 
-  defp validate_contexts!(contexts, required) when is_list(contexts) do
-    unless Enum.member?(contexts, required), do: raise(ArgumentError)
+  defp validate_contexts!(%Option{name: name, contexts: contexts}, required) when is_list(contexts) do
+    if required not in contexts do
+      raise ArgumentError,
+            "option #{name} is not valid in the #{inspect(required)} context (valid contexts: #{inspect(contexts)})"
+    end
   end
 
   defp format_output({:ok, %{out: stdout}}), do: {:ok, stdout}

@@ -181,13 +181,20 @@ defmodule FFmpex do
   defp options_list([], [], acc), do: List.flatten(acc)
 
   defp options_list(input_files, [output_file | output_files], acc) do
-    acc = [File.command_arguments(output_file), output_path_arguments(output_file.path) | acc]
+    acc = [File.command_arguments(output_file), output_path_arguments(path!(output_file)) | acc]
     options_list(input_files, output_files, acc)
   end
 
   defp options_list([input_file | input_files], [], acc) do
-    acc = [File.command_arguments(input_file), "-i", input_file.path | acc]
+    acc = [File.command_arguments(input_file), "-i", path!(input_file) | acc]
     options_list(input_files, [], acc)
+  end
+
+  # A list path would be flattened into one argument per element.
+  defp path!(%File{path: path}) when is_binary(path), do: path
+
+  defp path!(%File{} = file) do
+    raise ArgumentError, "file path is not a binary: #{inspect(file)}"
   end
 
   # ffmpeg reads a path that starts with "-" as an option, unless it follows "--".

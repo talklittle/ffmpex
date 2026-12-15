@@ -181,6 +181,38 @@ defmodule FFmpexTest do
     end
   end
 
+  describe "a file path that is not a binary" do
+    test "raises for a list on an input file" do
+      command =
+        FFmpex.new_command()
+        |> add_input_file(%FFmpex.File{path: [@fixture, "-y", "-report"]})
+        |> add_output_file(@output_path)
+
+      assert_raise ArgumentError, ~r/file path is not a binary/, fn -> prepare(command) end
+      assert_raise ArgumentError, ~r/file path is not a binary/, fn -> execute(command) end
+    end
+
+    test "raises for a list on an output file" do
+      command =
+        FFmpex.new_command()
+        |> add_input_file(@fixture)
+        |> add_output_file(%FFmpex.File{path: ["-report", @output_path]})
+
+      assert_raise ArgumentError, ~r/file path is not a binary/, fn -> prepare(command) end
+      assert_raise ArgumentError, ~r/file path is not a binary/, fn -> execute(command) end
+    end
+
+    test "raises for a file with no path" do
+      command =
+        FFmpex.new_command()
+        |> add_input_file(@fixture)
+        |> add_output_file(%FFmpex.File{})
+
+      assert_raise ArgumentError, ~r/file path is not a binary/, fn -> prepare(command) end
+      assert_raise ArgumentError, ~r/file path is not a binary/, fn -> execute(command) end
+    end
+  end
+
   test "stdout as the output is prepared as a lone dash" do
     command =
       FFmpex.new_command()

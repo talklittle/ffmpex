@@ -134,6 +134,63 @@ defmodule FFmpexTest do
     assert_raise ArgumentError, ~r/option has no name/, fn -> execute(command) end
   end
 
+  describe "an output path that starts with a dash" do
+    setup do
+      command =
+        FFmpex.new_command()
+        |> add_input_file(@fixture)
+        |> add_output_file("-out.avi")
+        |> add_file_option(option_t(1))
+
+      {:ok, command: command}
+    end
+
+    test "is prepared as a file, not an option", %{command: command} do
+      assert {_, ["-i", @fixture, "-t", "1", "./-out.avi"]} = prepare(command)
+    end
+
+    test "is written by ffmpeg", %{command: command} do
+      dir = Path.join(System.tmp_dir!(), "ffmpex-test-#{System.unique_integer([:positive])}")
+      File.mkdir_p!(dir)
+      on_exit(fn -> File.rm_rf!(dir) end)
+
+      File.cd!(dir, fn ->
+        assert {:ok, _} = execute(command)
+        assert File.exists?("-out.avi")
+      end)
+    end
+
+    test "is written by ffmpeg when it is only two dashes" do
+      dir = Path.join(System.tmp_dir!(), "ffmpex-test-#{System.unique_integer([:positive])}")
+      File.mkdir_p!(dir)
+      on_exit(fn -> File.rm_rf!(dir) end)
+
+      command =
+        FFmpex.new_command()
+        |> add_input_file(@fixture)
+        |> add_output_file("--")
+        |> add_file_option(option_t(1))
+        |> add_file_option(option_f("avi"))
+
+      assert {_, ["-i", @fixture, "-f", "avi", "-t", "1", "./--"]} = prepare(command)
+
+      File.cd!(dir, fn ->
+        assert {:ok, _} = execute(command)
+        assert File.exists?("--")
+      end)
+    end
+  end
+
+  test "stdout as the output is prepared as a lone dash" do
+    command =
+      FFmpex.new_command()
+      |> add_input_file(@fixture)
+      |> to_stdout()
+      |> add_file_option(option_f("avi"))
+
+    assert {_, ["-i", @fixture, "-f", "avi", "-"]} = prepare(command)
+  end
+
   test "no option is defined by more than one module imported by FFmpex.Options" do
     duplicates =
       for {module, functions} <- __ENV__.functions, function <- functions do

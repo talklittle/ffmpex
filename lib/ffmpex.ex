@@ -181,7 +181,7 @@ defmodule FFmpex do
   defp options_list([], [], acc), do: List.flatten(acc)
 
   defp options_list(input_files, [output_file | output_files], acc) do
-    acc = [File.command_arguments(output_file), output_file.path | acc]
+    acc = [File.command_arguments(output_file), output_path_arguments(output_file.path) | acc]
     options_list(input_files, output_files, acc)
   end
 
@@ -189,6 +189,13 @@ defmodule FFmpex do
     acc = [File.command_arguments(input_file), "-i", input_file.path | acc]
     options_list(input_files, [], acc)
   end
+
+  # ffmpeg reads a path that starts with "-" as an option, unless it follows "--".
+  # A "./" prefix also works for a file named "--", which ffmpeg never reads as a path.
+  # A lone "-" is stdout and needs no escape.
+  defp output_path_arguments("-"), do: ["-"]
+  defp output_path_arguments("-" <> _ = path), do: ["./" <> path]
+  defp output_path_arguments(path), do: [path]
 
   defp validate_contexts!(%Option{contexts: :unspecified}, _), do: :ok
 

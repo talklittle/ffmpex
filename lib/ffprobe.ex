@@ -75,7 +75,7 @@ defmodule FFprobe do
   If ffprobe is found but fails to start, returns `{:error, reason}` with a message.
   """
   @spec format(binary) :: {:ok, format_map} | error
-  def format(file_path) do
+  def format(file_path) when is_binary(file_path) do
     probe(file_path, "-show_format", "format", %{})
   end
 
@@ -87,7 +87,7 @@ defmodule FFprobe do
   If ffprobe is found but fails to start, returns `{:error, reason}` with a message.
   """
   @spec streams(binary) :: {:ok, streams_list} | error
-  def streams(file_path) do
+  def streams(file_path) when is_binary(file_path) do
     probe(file_path, "-show_streams", "streams", [])
   end
 

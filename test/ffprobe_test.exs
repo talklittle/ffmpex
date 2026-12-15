@@ -79,6 +79,32 @@ defmodule FFprobeTest do
     assert "m4a" in result
   end
 
+  describe "a path that starts with a dash" do
+    setup do
+      dir = Path.join(System.tmp_dir!(), "ffprobe-test-#{System.unique_integer([:positive])}")
+      File.mkdir_p!(dir)
+      on_exit(fn -> File.rm_rf!(dir) end)
+      {:ok, dir: dir}
+    end
+
+    test "is probed as a file", %{dir: dir} do
+      File.cp!(@fixture_mp4, Path.join(dir, "-dash.mp4"))
+
+      File.cd!(dir, fn ->
+        assert {:ok, %{"nb_streams" => 2}} = FFprobe.format("-dash.mp4")
+        assert {:ok, [_, _]} = FFprobe.streams("-dash.mp4")
+      end)
+    end
+
+    test "is not read as an ffprobe option", %{dir: dir} do
+      File.cd!(dir, fn ->
+        assert {:error, :no_such_file} == FFprobe.format("-version")
+        assert {:error, :no_such_file} == FFprobe.streams("-report")
+        assert File.ls!() == []
+      end)
+    end
+  end
+
   describe "when ffprobe cannot be run" do
     setup do
       Application.put_env(:ffmpex, :ffprobe_path, "/nonexistent/ffprobe")

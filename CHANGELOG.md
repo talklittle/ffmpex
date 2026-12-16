@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### 0.12.1 (2026-12-15)
+
+* Fixed `FFprobe` functions to probe a file whose path starts with `-`, instead of returning an error.
+* Fixed `execute/1` to write an output file whose path starts with `-`, instead of returning an error.
+* Changed `prepare/1` and `execute/1` to raise ArgumentError for a file whose path is not a binary.
+* Changed `FFprobe.format/1` and `FFprobe.streams/1` to raise FunctionClauseError for a path that is not a binary.
+
 ## 0.12.0 (2026-12-12)
 
 * **Breaking change:** Changed option names and arguments to be passed to ffmpeg exactly as given, instead of being split on spaces. An argument containing spaces is now a single argument; an option name must be a single word, with its value in `argument`; and an empty or space-padded argument is no longer dropped or trimmed.

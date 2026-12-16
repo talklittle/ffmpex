@@ -67,7 +67,7 @@ Add `ffmpex` to your list of dependencies in `mix.exs`:
 ```elixir
 def deps do
   [
-    {:ffmpex, "~> 0.12.0"}
+    {:ffmpex, "~> 0.12.1"}
   ]
 end
 ```

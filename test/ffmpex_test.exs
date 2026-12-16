@@ -213,6 +213,32 @@ defmodule FFmpexTest do
     end
   end
 
+  test "update option writes an image to the exact output path" do
+    dir = Path.join(System.tmp_dir!(), "ffmpex-test-#{System.unique_integer([:positive])}")
+    File.mkdir_p!(dir)
+    on_exit(fn -> File.rm_rf!(dir) end)
+
+    command =
+      FFmpex.new_command()
+      |> add_input_file(@fixture)
+      |> add_output_file(Path.join(dir, "frame-%d.png"))
+      |> add_file_option(option_vframes(1))
+      |> add_file_option(option_update(1))
+
+    assert {:ok, _} = execute(command)
+    assert File.ls!(dir) == ["frame-%d.png"]
+  end
+
+  test "update option is not valid for an input file" do
+    command =
+      FFmpex.new_command()
+      |> add_input_file(@fixture)
+
+    assert_raise ArgumentError, ~r/-update is not valid in the :input context/, fn ->
+      add_file_option(command, option_update(1))
+    end
+  end
+
   test "stdout as the output is prepared as a lone dash" do
     command =
       FFmpex.new_command()

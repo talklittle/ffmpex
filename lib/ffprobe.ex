@@ -92,7 +92,7 @@ defmodule FFprobe do
   end
 
   defp probe(file_path, show_option, key, default) do
-    # Without -i, ffprobe reads a path that starts with "-" as an option.
+    # Pass the path with -i, so ffprobe reads it as a file even if it starts with "-".
     cmd_args = ["-print_format", "json", show_option, "-i", file_path]
 
     case Rambo.run(ffprobe_path(), cmd_args, log: false) do

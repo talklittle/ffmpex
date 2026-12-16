@@ -190,16 +190,16 @@ defmodule FFmpex do
     options_list(input_files, [], acc)
   end
 
-  # A list path would be flattened into one argument per element.
+  # Require a binary path, because prepare/1 would flatten a list into several arguments.
   defp path!(%File{path: path}) when is_binary(path), do: path
 
   defp path!(%File{} = file) do
     raise ArgumentError, "file path is not a binary: #{inspect(file)}"
   end
 
-  # ffmpeg reads a path that starts with "-" as an option, unless it follows "--".
-  # A "./" prefix also works for a file named "--", which ffmpeg never reads as a path.
-  # A lone "-" is stdout and needs no escape.
+  # Add "./" before a path that starts with "-", so ffmpeg reads it as a file and not an option.
+  # Putting "--" before the path instead would not work for a file named "--".
+  # Pass a lone "-" unchanged, because it means stdout.
   defp output_path_arguments("-"), do: ["-"]
   defp output_path_arguments("-" <> _ = path), do: ["./" <> path]
   defp output_path_arguments(path), do: [path]

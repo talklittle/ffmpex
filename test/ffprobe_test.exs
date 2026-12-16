@@ -105,9 +105,15 @@ defmodule FFprobeTest do
     end
   end
 
+  # apply/3 silences the compiler warning about the wrong argument type.
   test "format/1 and streams/1 raise for a path that is a list" do
-    assert_raise FunctionClauseError, fn -> FFprobe.format([@fixture, "-version"]) end
-    assert_raise FunctionClauseError, fn -> FFprobe.streams([@fixture, "-select_streams", "a"]) end
+    assert_raise FunctionClauseError, fn ->
+      apply(FFprobe, :format, [[@fixture, "-version"]])
+    end
+
+    assert_raise FunctionClauseError, fn ->
+      apply(FFprobe, :streams, [[@fixture, "-select_streams", "a"]])
+    end
   end
 
   describe "when ffprobe cannot be run" do
